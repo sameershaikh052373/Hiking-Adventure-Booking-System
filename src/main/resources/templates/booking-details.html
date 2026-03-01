@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Booking Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        .is-invalid {
+            border-color: #dc3545 !important;
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+        }
+        
+        .payment-loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        
+        .person-section {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background-color: #f8f9fa;
+        }
+        
+        .person-section h5 {
+            color: #495057;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn-success {
+            background-color: #28a745;
+            border-color: #28a745;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .btn-success:hover {
+            background-color: #218838;
+            border-color: #1e7e34;
+        }
+        
+        .btn-success:disabled {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+    </style>
+
+
+  <!-- Fonts & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" />
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" th:href="@{/css/cart_styles.css}" />
+</head>
+
+
+
+<body>
+<header>
+      <nav class="navbar">
+          <div class="logo-section">
+              <i class="fas fa-hiking"></i>
+              <h4>Hiking-Adventure</h4>
+          </div>
+
+          <div class="menu-toggle" id="menu-btn">
+              <i class="fas fa-bars"></i>
+          </div>
+
+          <div class="nav-container" id="nav-container">
+              <ul class="nav-links">
+                  <li><a href="/">Home</a></li>
+                  <li><a href="/">About Us</a></li>
+                  <li><a href="/trails-by-category">Tours</a></li>
+                  <li><a href="#contact">Contact Us</a></li>
+              </ul>
+
+              <div class="search-cart-login">
+                  <!-- 👤 Login/Register/Logout -->
+      <div class="btn login-btn">
+        <!-- If not logged in -->
+        <span th:if="${session.currentUser == null}">
+          <a  href="/login">Login</a> /
+          <a  href="/registration">Register</a>
+        </span>
+        <!-- If logged in -->
+        <span th:if="${session.currentUser != null}">
+          <a href="/logout">Logout</a>
+        </span>
+      </div>
+                
+                        <!-- 🛒 Cart Icon (only for logged-in user) -->
+      <a href="/cart/view" th:if="${session.currentUser?.role == 'user'}" class="btn cart-btn position-relative">
+      
+        <i class="fas fa-shopping-cart"></i>
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+          th:text="${cartCount}">0</span>
+      </a>  
+        </div> 
+        </div>
+      </nav>
+  </header>
+
+<main>
+
+<div class="container mt-4">
+    <h2>Enter Booking Details</h2>
+
+    <!-- Booking Form -->
+   <!-- Replace the form section with this -->
+<form id="bookingForm" th:action="@{/place-booking}" th:object="${bookingForm}" method="post">
+  <div th:each="person, iterStat : *{personDetails}" class="person-section">
+      <h5>Person [[${iterStat.index + 1}]]</h5>
+
+      <div class="mb-3">
+          <label>Full Name:</label>
+          <input type="text" th:field="*{personDetails[__${iterStat.index}__].fullName}" 
+                 th:name="personDetails[__${iterStat.index}__].fullName" class="form-control" required />
+      </div>
+      <div class="mb-3">
+          <label>Address Line:</label>
+          <input type="text" th:field="*{personDetails[__${iterStat.index}__].addressLine}"
+                 th:name="personDetails[__${iterStat.index}__].addressLine" class="form-control" required />
+      </div>
+      <div class="mb-3">
+          <label>Area:</label>
+          <input type="text" th:field="*{personDetails[__${iterStat.index}__].area}"
+                 th:name="personDetails[__${iterStat.index}__].area" class="form-control" required />
+      </div>
+      <div class="mb-3">
+          <label>City:</label>
+          <input type="text" th:field="*{personDetails[__${iterStat.index}__].city}"
+                 th:name="personDetails[__${iterStat.index}__].city" class="form-control" required />
+      </div>
+      <div class="mb-3">
+          <label>State:</label>
+          <input type="text" th:field="*{personDetails[__${iterStat.index}__].state}"
+                 th:name="personDetails[__${iterStat.index}__].state" class="form-control" required />
+      </div>
+      <div class="mb-3">
+          <label>Pin Code:</label>
+          <input type="text" th:field="*{personDetails[__${iterStat.index}__].pinCode}"
+                 th:name="personDetails[__${iterStat.index}__].pinCode" class="form-control" required />
+      </div>
+      <div class="mb-3">
+          <label>Date:</label>
+          <input type="date" th:field="*{personDetails[__${iterStat.index}__].date}"
+                 th:name="personDetails[__${iterStat.index}__].date"
+                 th:attr="min=${today}"
+                 class="form-control"
+                 required />
+      </div>
+  </div>
+
+  <!-- Hidden Razorpay Fields -->
+  <input type="hidden" name="razorpayPaymentId" id="razorpayPaymentId" />
+
+  <!-- Pay Button -->
+  <button type="button" class="btn btn-success" onclick="payNow()">Confirm Booking & Pay</button>
+</form>
+</div>
+</main>
+  
+<footer id="contact">
+  <div class="footer__bar">
+    <div class="footer__logo">
+      <i class="fas fa-hiking"></i>
+      <h4>Hiking-Adventure</h4>
+    </div>
+    <ul class="footer__links">
+      <li><a href="/">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="/trails-by-category">Tours</a></li>
+      <li><a href="#contact">Contacts</a></li>
+    </ul>
+    <ul class="footer__socials">
+      <li><a href="https://www.facebook.com"><i class="ri-facebook-fill"></i></a></li>
+      <li><a href="https://www.twitter.com"><i class="ri-twitter-fill"></i></a></li>
+      <li><a href="https://www.instagram.com"><i class="ri-instagram-line"></i></a></li>
+      <li><a href="https://www.linkedin.com"><i class="ri-linkedin-fill"></i></a></li>
+    </ul>
+    <p class="copyright-text">
+      Copyright © 2025 Hiking Adventure. All rights reserved.
+    </p>
+  </div>
+</footer>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+      // Sync all dates with the first person's date
+      let firstDate = document.querySelector('[name="personDetails[0].date"]');
+      firstDate.addEventListener("change", function () {
+          document.querySelectorAll('input[type="date"][name$=".date"]').forEach(dateInput => {
+              dateInput.value = firstDate.value;
+          });
+      });
+  });
+  </script>
+
+  <!-- Scripts -->
+  <script>
+    document.getElementById("menu-btn").addEventListener("click", function () {
+      document.getElementById("nav-links").classList.toggle("open");
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script src="" th:src="@{/js/main.js}"></script>
+<!-- Razorpay Script -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script th:inline="javascript">
+    function payNow() {
+        const totalAmount = parseFloat([[${total}]]) || 0;
+        console.log("💰 Total amount to pay: ₹" + totalAmount);
+
+        if (totalAmount <= 0) {
+            alert("Invalid amount. Please try again.");
+            return;
+        }
+
+        // Show loading state
+        const payButton = document.querySelector('button[onclick="payNow()"]');
+        const originalText = payButton.innerHTML;
+        payButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        payButton.disabled = true;
+
+        fetch('/create-order?amount=' + totalAmount, {
+            method: 'POST'
+        })
+        .then(res => {
+            if (!res.ok) {
+                throw new Error('Network response was not ok: ' + res.status);
+            }
+            return res.json();
+        })
+        .then(order => {
+            console.log("✅ Order created:", order);
+            
+            // Check if there's an error in the response
+            if (order.error) {
+                throw new Error(order.message || 'Order creation failed');
+            }
+
+            const options = {
+                key: /*[[${razorpayKey}]]*/ 'rzp_test_XhwcKLapXCzK69',
+                amount: order.amount,
+                currency: order.currency || "INR",
+                name: "Hiking Adventures",
+                description: "Trail Booking Payment",
+                order_id: order.id,
+                prefill: {
+                    name: document.querySelector('[name="personDetails[0].fullName"]')?.value || '',
+                    email: '', // You can add user email if available
+                    contact: '' // You can add user phone if available
+                },
+                notes: {
+                    "booking_type": "Trail Booking",
+                    "people_count": document.querySelectorAll('[name*=".fullName"]').length
+                },
+                theme: {
+                    color: "#3399cc"
+                },
+                handler: function (response) {
+                    console.log("✅ Payment successful:", response);
+                    // Save payment ID and submit form
+                    document.getElementById("razorpayPaymentId").value = response.razorpay_payment_id;
+                    document.getElementById("bookingForm").submit();
+                },
+                modal: {
+                    ondismiss: function() {
+                        console.log("Payment modal dismissed");
+                        // Reset button state
+                        payButton.innerHTML = originalText;
+                        payButton.disabled = false;
+                    }
+                }
+            };
+
+            const rzp = new Razorpay(options);
+            
+            // Handle payment failure
+            rzp.on('payment.failed', function (response) {
+                console.error("❌ Payment failed:", response.error);
+                alert("Payment failed: " + (response.error.description || response.error.message || "Unknown error"));
+                // Reset button state
+                payButton.innerHTML = originalText;
+                payButton.disabled = false;
+                // Redirect to failure page
+                window.location.href = '/payment-failure?error=payment_failed&code=' + (response.error.code || 'unknown');
+            });
+
+            // Handle payment success
+            rzp.on('payment.success', function (response) {
+                console.log("✅ Payment success event:", response);
+            });
+
+            // Open Razorpay
+            rzp.open();
+        })
+        .catch(err => {
+            console.error("❌ Error in payment flow:", err);
+            
+            // Show more specific error messages
+            let errorMessage = "Payment initialization failed";
+            if (err.message.includes("500")) {
+                errorMessage = "Server error occurred. Please check the console for details.";
+            } else if (err.message.includes("Network response was not ok")) {
+                errorMessage = "Server error: " + err.message;
+            } else {
+                errorMessage = err.message;
+            }
+            
+            alert(errorMessage);
+            console.log("💰 Amount that failed:", totalAmount);
+            console.log("🔑 Razorpay Key being used:", /*[[${razorpayKey}]]*/ 'rzp_test_XhwcKLapXCzK69');
+            
+            // Reset button state
+            payButton.innerHTML = originalText;
+            payButton.disabled = false;
+        });
+    }
+
+    // Add form validation before payment
+    document.getElementById('bookingForm').addEventListener('submit', function(e) {
+        const requiredFields = document.querySelectorAll('input[required]');
+        let isValid = true;
+        
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                isValid = false;
+                field.classList.add('is-invalid');
+            } else {
+                field.classList.remove('is-invalid');
+            }
+        });
+        
+        if (!isValid) {
+            e.preventDefault();
+            alert('Please fill in all required fields before proceeding.');
+        }
+    });
+</script>
+
+
+</body>
+</html>

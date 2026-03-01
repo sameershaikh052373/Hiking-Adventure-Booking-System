@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Hiking Adventure| Admin Dashboard
+    </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Fonts & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+  </head>
+
+  <body>
+      <header>
+        <nav class="navbar">
+            <div class="logo-section">
+                <i class="fas fa-hiking"></i>
+                <h4>Hiking-Adventure</h4>
+            </div>
+
+            <div class="menu-toggle" id="menu-btn">
+               <i class="ri-menu-3-line"></i>
+            </div>
+
+            <div class="nav-container" id="nav-container">
+              <ul class="nav-links" id="nav-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#tour">Tours</a></li>
+                    <li><a href="#contact">Contact Us</a></li>
+                      <!-- Admin Orders (Only for Admin) -->
+        <li class="nav-item" th:if="${session.currentUser?.role == 'admin'}">
+          <a class="nav-link" href="/admin/all-booking">
+            <i class="fas fa-database"></i> Admin Booking
+          </a>
+        </li>
+                </ul>
+
+                <div class="search-cart-login">
+                    <div class="search-container">
+                     <form action="/trail/search" method="get" >
+                        <input type="text"  name="keyword"  placeholder="Search trails... " th:value="${keyword !=null ? keyword : ''}" />
+                        <button type="submit" class ="search-btn">
+                        <i class="fas fa-search "></i> 
+                         </button>
+                        </form>
+                    </div>
+                    
+                      <!-- My Orders (Only for User Role) -->
+        
+ 
+       
+                    
+                     <!-- 🛒 Cart Icon (only for logged-in user) -->
+        <a href="/cart/view" th:if="${session.currentUser?.role == 'user'}" class="btn cart-btn position-relative">
+        
+          <i class="fas fa-shopping-cart"></i>
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+            th:text="${cartCount}">0</span>
+        </a>
+         
+
+        <!-- 👤 Login/Register/Logout -->
+        <div class="btn login-btn">
+          <!-- If not logged in -->
+          <span th:if="${session.currentUser == null}">
+            <a  href="/login">Login</a> /
+            <a  href="/registration">Register</a>
+          </span>
+          <!-- If logged in -->
+          <span th:if="${session.currentUser != null}">
+            <a href="/logout">Logout</a>
+          </span>
+        </div>
+     </div>
+    </div>
+  </nav>
+</header>
+    <main>
+      <!-- Hero Section -->
+      <section class="section__container header__container" id="home">
+        <div class="header__image">
+          <img src="" th:src="@{/images/header.png}" alt="Header Image" />
+        </div>
+        <div class="header__content">
+          <h1>Explore The Wilderness</h1>
+          <p class="section__description">Join our adventures and experience nature like never before.</p>
+          <form action="/">
+            <div class="input__group">
+              <label><span><i class="ri-map-pin-line"></i></span>Location</label>
+              <input type="text" placeholder="White Desert, India" />
+            </div>
+            <div class="input__group">
+              <label><span><i class="ri-calendar-line"></i></span>Date</label>
+              <input type="text" placeholder="05th, August 2025" />
+            </div>
+          
+          </form>
+        </div>
+      </section>
+
+      <!-- About Section -->
+      <section class="about" id="about">
+        <div class="section__container about__container">
+          <div class="about__image">
+            <img src="" th:src="@{/images/about.jpg}" alt="About" />
+          </div>
+          <div class="about__content">
+            <h2 class="section__header">
+              It's Time For a <span>New Adventure!</span> Don't Wait Any Longer.
+            </h2>
+            <p class="section__description">
+              At Hiking-Adventure, we believe every journey is a story waiting to be told. Whether you're seeking the tranquility of nature, we offer guided hiking tours through the most breathtaking trails on Earth.
+            </p>
+            <div class="about__signature">Hiking</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tour Type Section -->
+      <section class="section__container tour__container" id="tour">
+        <h3 class="section__subheader">Tour Type</h3>
+        <h2 class="section__header">Pick A Tour Type</h2>
+          <!-- Admin Add Tour Button  -->
+<div class="row">
+   
+    <!-- Success Message -->
+    <div th:if="${success}" class="alert alert-success mb-4" th:text="${success}"></div>
+    
+    <!-- Admin Add Tour Button -->
+    <div class="row">
+        <div class="col-2" style="margin-left:900px">
+            <a href="/admin/add" class="btn btn-primary">Add Tours</a>
+        </div>
+    </div>
+
+    <div class="tour__grid">
+        <!-- Dynamic Tour Cards -->
+        <div class="tour__card" th:each="trail : ${trails}">
+        <img th:src="${trail.image}" class="card-img-top" alt="Image of[[${trail.name}]]" height="200px" width="100%">
+        
+            <div class="tour__content">
+                <h4 class="card-title"  th:text="${trail.name}"></h4>
+                 <h4 class="cart-title" th:text="${trail.location}"></h4>
+                <p  class="card-text"   th:text="${trail.description}"></p>
+                 <h4  class="card-text" th:text="${trail.price}"></h4>
+            </div>
+            <div class="tour__actions">
+                <a th:href="@{'/admin/update/' + ${trail.id}}" 
+                   class="btn btn-edit">Edit</a>
+                <a th:href="@{'/admin/delete/' + ${trail.id}}" 
+                   class="btn btn-delete"
+                   onclick="return confirm('Delete this tour?')">Delete</a>
+            </div>
+        </div>
+    </div>
+
+    </div>
+    
+</section>
+<!-- Tour Type Section Styled Like Top Destination -->
+<section class="destination" id="tour">
+  <div class="section__container destination__container">
+    <h3 class="section__subheader">Top Destination</h3>
+    <h2 class="section__header">Our Top Destinations</h2>
+
+    <!-- Success Message -->
+    <div th:if="${success}" class="alert alert-success mb-4" th:text="${success}"></div>
+
+    <!-- Admin Add Tour Button -->
+    <div class="destination__add-btn">
+     <a href="/admin/top-destination/add" class="btn btn-primary">Add Top Destination</a>
+
+    </div>
+
+    <!-- Dynamic Tour Cards with Destination Style -->
+ <div class="destination__grid">
+  <div class="destination__card" th:each="dest : ${topDestinations}">
+    <img th:src="${dest.image}" alt="Image of [[${dest.name}]]" />
+
+    <div class="destination__card__content">
+      <h4 th:text="${dest.name}">Destination Name</h4>
+      <h5 th:text="${dest.location}">Location</h5>
+      
+
+      <div class="destination__card__footer">
+        <h6 th:text="'₹' + ${dest.price}">Price</h6>
+      <p th:text="${dest.description}">Description</p>
+      </div>
+
+      <div class="destination__card__btn">
+      <a th:href="@{'/admin/top-destination/edit/' + ${dest.id}}" class="btn btn-edit">Edit</a>
+      
+        <a th:href="@{'/admin/top-destination/delete/' + ${dest.id}}" 
+           class="btn btn-delete" 
+           onclick="return confirm('Delete this destination?')">Delete</a>
+      </div>
+    </div>
+  </div>
+</div>
+    </div>
+</section>
+
+
+    <section class="section__container review__container">
+      <div class="review__image">
+        <img src="" th:src="@{/images/review.png}" alt="review" />
+      </div>
+      <div class="review__content">
+        <h3 class="section__subheader">Top Reviews</h3>
+        <h2 class="section__header">Our Valuable Clients Say Abour Us</h2>
+        <!-- Slider main container -->
+        <div class="swiper">
+          <!-- Additional required wrapper -->
+          <div class="swiper-wrapper">
+            <!-- Slides -->
+            <div class="swiper-slide">
+              <div class="review__card">
+                <span><i class="ri-double-quotes-l"></i></span>
+                <p class="section__description">
+                  Hiking  made my dream vacation a reality! From the moment I
+                  started planning, their team provided excellent
+                  recommendations and tailored my itinerary to perfection. Every
+                  experience felt personalized, and I loved how seamless the
+                  entire journey was.
+                </p>
+                <h4>Emily Roberts</h4>
+                <h5>Travel Blogger</h5>
+                <div>
+                  <span><i class="ri-star-fill"></i></span>
+                  <span><i class="ri-star-fill"></i></span>
+                  <span><i class="ri-star-fill"></i></span>
+                  <span><i class="ri-star-fill"></i></span>
+                  <span><i class="ri-star-fill"></i></span>
+                </div>
+              </div>
+            </div>
+            <div class="swiper-slide">
+              <div class="review__card">
+                <span><i class="ri-double-quotes-l"></i></span>
+                <p class="section__description">
+                  Exploring new destinations with Advanto was a game-changer. As
+                  a photographer, I'm always looking for breathtaking views and
+                  unique cultural experiences. Advanto didn't disappoint! From
+                  scenic landscapes to vibrant local markets, every destination
+                  was a delight to capture.
+                </p>
+                <h4>Michael Johnson</h4>
+                <h5>Photographer</h5>
+                <div>
+                  <span><i class="ri-star-fill"></i></span>
+                  <span><i class="ri-star-fill"></i></span>
+                  <span><i class="ri-star-fill"></i></span>
+                  <span><i class="ri-star-fill"></i></span>
+                  <span><i class="ri-star-fill"></i></span>
+                </div>
+              </div>
+            </div>
+            <div class="swiper-slide">
+              <div class="review__card">
+                <span><i class="ri-double-quotes-l"></i></span>
+                <p class="section__description">
+                  I've traveled a lot for work, but Advanto gave me the
+                  opportunity to enjoy a stress-free vacation. Their attention
+                  to detail was remarkable, ensuring everything from airport
+                  transfers to guided tours was perfectly arranged. The
+                  personalized itinerary was well-balanced with adventure and
+                  relaxation!
+                </p>
+                <h4>Sophia Lee</h4>
+                <h5>Business Consultant</h5>
+                <div>
+                  <span><i class="ri-star-fill"></i></span>
+                  <span><i class="ri-star-fill"></i></span>
+                  <span><i class="ri-star-fill"></i></span>
+                  <span><i class="ri-star-fill"></i></span>
+                  <span><i class="ri-star-fill"></i></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="blog">
+      <div class="section__container blog__container">
+        <h3 class="section__subheader">Latest News & Blogs</h3>
+        <h2 class="section__header">Our Latest News & Blogs</h2>
+        <div class="blog__grid">
+          <div class="blog__card">
+            <img src="" th:src="@{/images/blog-1.jpg}" alt="blog" />
+            <div class="blog__content">
+              <h4>Top 10 Must-Visit Destinations for Your Next Adventure</h4>
+              <button class="btn">
+                Read More
+                <span><i class="ri-arrow-right-long-line"></i></span>
+              </button>
+            </div>
+          </div>
+          <div class="blog__card">
+            <img src="" th:src="@{/images/blog-2.jpg}" alt="blog" />
+            <div class="blog__content">
+              <h4>Travel Smart: Essential Tips for Stress-Free Vacations</h4>
+              <button class="btn">
+                Read More
+                <span><i class="ri-arrow-right-long-line"></i></span>
+              </button>
+            </div>
+          </div>
+          <div class="blog__card">
+            <img src="" th:src="@{/images/blog-3.jpg}" alt="blog" />
+            <div class="blog__content">
+              <h4>
+                Hidden Gems: Discover Offbeat Locations for Unique Experience
+              </h4>
+              <button class="btn">
+                Read More
+                <span><i class="ri-arrow-right-long-line"></i></span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="blog__btn">
+          <button class="btn">
+            Show All
+            <span><i class="ri-arrow-right-long-line"></i></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="banner">
+      <div class="banner__wrapper">
+        <img src="" th:src="@{/images/banner-1.jpg}" alt="banner" />
+        <img src="" th:src="@{/images/banner-2.jpg}" alt="banner" />
+        <img src="" th:src="@{/images/banner-3.jpg}" alt="banner" />
+        <img src="" th:src="@{/images/banner-4.jpg}" alt="banner" />
+        <img src="" th:src="@{/images/banner-5.jpg}" alt="banner" />
+        <img src="" th:src="@{/images/banner-6.jpg}" alt="banner" />
+        <img src="" th:src="@{/images/banner-7.jpg}" alt="banner" />
+        <img src="" th:src="@{/images/banner-8.jpg}" alt="banner" />
+      </div>
+    </section>
+    </main>
+      
+<footer id="contact">
+  <div class="footer__bar">
+    <div class="footer__logo">
+      <i class="fas fa-hiking"></i>
+      <h4>Hiking-Adventure</h4>
+    </div>
+    <ul class="footer__links">
+      <li><a href="/admin/home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="">Tours</a></li>
+      <li><a href="#contact">Contacts</a></li>
+    </ul>
+    <ul class="footer__socials">
+      <li><a href="https://www.facebook.com"><i class="ri-facebook-fill"></i></a></li>
+      <li><a href="https://www.twitter.com"><i class="ri-twitter-fill"></i></a></li>
+      <li><a href="https://www.instagram.com"><i class="ri-instagram-line"></i></a></li>
+      <li><a href="https://www.linkedin.com"><i class="ri-linkedin-fill"></i></a></li>
+    </ul>
+    <p class="copyright-text">
+      Copyright © 2025 Hiking Adventure. All rights reserved.
+    </p>
+  </div>
+</footer>
+
+    <!-- Scripts -->
+    
+   <script src="https://unpkg.com/scrollreveal"></script>
+   
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="" th:src="@{/js/main.js}"></script>
+  </body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Hidden Gems: Discover Offbeat Locations for Unique Experience</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" />
+    <link rel="stylesheet" th:href="@{/css/blog-3_styles.css}" />
+  </head>
+
+  <body>
+    
+  <header>
+        <nav class="navbar">
+            <div class="logo-section">
+                <i class="fas fa-hiking"></i>
+                <h4>Hiking-Adventure</h4>
+            </div>
+
+            <div class="menu-toggle" id="menu-btn">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <div class="nav-container" id="nav-container">
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="#about">About Us</a></li>
+                    <li> <a href="/trails-by-category">Tour</a></li>
+                    <li><a href="#contact">Contact Us</a></li>
+                    <li class="nav-item" th:if="${session.currentUser?.role == 'user'}">
+          			<a class="nav-link" href="/my-booking">
+            		<i class="fas fa-box"></i> My Booking
+          			</a>
+        			</li>
+                </ul>
+
+                <div class="search-cart-login">
+                    <div class="search-container">
+                     <form action="/trail/search" method="get" >
+                        <input type="text"  name="keyword"  placeholder="Search trails... " th:value="${keyword !=null ? keyword : ''}" />
+                        <button type="submit" class ="search-btn">
+                        <i class="fas fa-search "></i> 
+                         </button>
+                        </form>
+                    </div>
+                    
+                      <!-- My Orders (Only for User Role) -->
+                    
+                     <!-- 🛒 Cart Icon (only for logged-in user) -->
+        <a href="/cart/view" th:if="${session.currentUser?.role == 'user'}" class="btn cart-btn position-relative">
+        
+          <i class="fas fa-shopping-cart"></i>
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+            th:text="${cartCount}">0</span>
+        </a>
+         
+
+        <!-- 👤 Login/Register/Logout -->
+        <div class="btn login-btn">
+          <!-- If not logged in -->
+          <span th:if="${session.currentUser == null}">
+            <a  href="/login">Login</a> /
+            <a  href="/registration">Register</a>
+          </span>
+          <!-- If logged in -->
+          <span th:if="${session.currentUser != null}">
+            <a href="/logout">Logout</a>
+          </span>
+        </div>
+     </div>
+    </div>
+  </nav>
+</header>
+
+    <main class="container py-5">
+      <h2 class="mb-4">Hidden Gems: Discover Offbeat Hiking Locations in India</h2>
+      <p class="lead mb-4">
+        Looking for a hiking adventure away from the crowds? These lesser-known trekking destinations in India offer raw beauty, peace, and a sense of untouched wilderness. Perfect for explorers who want to discover something truly unique.
+      </p>
+
+      <!-- 1. Dzukou Valley, Nagaland -->
+      <div class="mb-5">
+        <h4>1. Dzukou Valley, Nagaland</h4>
+        <p>
+          Nestled on the border of Nagaland and Manipur, Dzukou Valley is known for its pristine beauty, rolling meadows, and seasonal wildflowers. It’s still relatively unexplored and offers serenity in the lap of the Eastern Himalayas.
+        </p>
+        <div class="blog-image-container">
+        <img src="" th:src="@{/images/blog-3-1.jpeg}"  alt="Dzukou Valley" class="img-fluid rounded mb-3">
+        </div>
+      </div>
+
+      <!-- 2. Tirthan Valley, Himachal Pradesh -->
+      <div class="mb-5">
+        <h4>2. Tirthan Valley, Himachal Pradesh</h4>
+        <p>
+          Often overshadowed by nearby Manali, Tirthan Valley is a peaceful retreat perfect for hikes through pine forests and along sparkling rivers. It lies in the eco-zone of the Great Himalayan National Park.
+        </p>
+        <div class="blog-image-container">
+ <img src="" th:src="@{/images/blog-3-2.jpg}"  alt="Tirthan Valley" class="img-fluid rounded mb-3">
+        </div>
+      </div>
+
+      <!-- 3. Bhimashankar Forest Trek, Maharashtra -->
+      <div class="mb-5">
+        <h4>3. Bhimashankar Forest Trek, Maharashtra</h4>
+        <p>
+          This monsoon trek winds through dense forests and tribal villages, leading to the ancient Bhimashankar Temple. It's part of the Western Ghats, rich in flora and fauna, and ideal for both pilgrims and adventurers.
+        </p>
+        <div class="blog-image-container">
+         <img src="" th:src="@{/images/blog-3-3.jpg}" alt="Bhimashankar Trek" class="img-fluid rounded mb-3">
+        </div>
+      </div>
+
+      <!-- 4. Parashar Lake Trek, Himachal Pradesh -->
+      <div class="mb-5">
+        <h4>4. Parashar Lake, Himachal Pradesh</h4>
+        <p>
+          This short yet scenic trek near Mandi leads to a stunning high-altitude lake with a mysterious floating island. The trail offers panoramic views of the Dhauladhar, Pir Panjal, and Kinnaur ranges.
+        </p>
+        <div class="blog-image-container">
+         <img src="" th:src="@{/images/blog-5.jpg}"  alt="Parashar Lake" class="img-fluid rounded mb-3">
+        </div>
+      </div>
+
+      <!-- 5. Basar to Mechuka Trek, Arunachal Pradesh -->
+      <div class="mb-5">
+        <h4>5. Basar to Mechuka, Arunachal Pradesh</h4>
+        <p>
+          A truly remote trail, this trek takes you through uncharted forests, mountain ridges, and tribal villages. Mechuka is known for its dramatic valley setting, wooden homes, and Buddhist monasteries.
+        </p>
+        <div class="blog-image-container">
+        <img src="" th:src="@{/images/blog-5-1.jpg}" alt="Mechuka Valley" class="img-fluid rounded mb-3">
+        </div>
+      </div>
+    </main>
+
+      
+    <footer id="contact">
+      <div class="footer__bar">
+        <div class="footer__logo">
+          <i class="fas fa-hiking"></i>
+          <h4>Hiking-Adventure</h4>
+        </div>
+        <ul class="footer__links">
+          <li><a href="/">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="/trails-by-category">Tours</a></li>
+          <li><a href="#contact">Contacts</a></li>
+        </ul>
+        <ul class="footer__socials">
+          <li><a href="https://www.facebook.com"><i class="ri-facebook-fill"></i></a></li>
+          <li><a href="https://www.twitter.com"><i class="ri-twitter-fill"></i></a></li>
+          <li><a href="https://www.instagram.com"><i class="ri-instagram-line"></i></a></li>
+          <li><a href="https://www.linkedin.com"><i class="ri-linkedin-fill"></i></a></li>
+        </ul>
+        <p class="copyright-text">
+          Copyright © 2025 Hiking Adventure. All rights reserved.
+        </p>
+      </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
